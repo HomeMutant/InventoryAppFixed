@@ -23,6 +23,12 @@ namespace InventoryApp.Controllers
 
             if (user == null)
                 return Unauthorized();
+            var reviewedProductIds = await _db.ProductReviews
+                .Where(r => r.UserId == user.Id)
+                .Select(r => r.ProductId)
+                .ToListAsync();
+
+            ViewBag.ReviewedProductIds = reviewedProductIds;
 
             var orders = await _db.Orders
                 .Include(o => o.Product)
