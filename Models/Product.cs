@@ -13,8 +13,11 @@ namespace InventoryApp.Models
         [Required, StringLength(100)]
         public string Name { get; set; } = string.Empty;
 
-        [Required, StringLength(100)]
-        public string Category { get; set; } = string.Empty;
+        [Required]
+        public int CategoryId { get; set; }
+
+        [ForeignKey(nameof(CategoryId))]
+        public Category Category { get; set; } = null!;
 
         [Required]
         [Range(0, 100000)]
