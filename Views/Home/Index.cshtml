@@ -1,70 +1,117 @@
 ﻿@model IEnumerable<InventoryApp.Models.Product>
-@{
-    ViewData["Title"] = "Shop";
-}
+
+@{ ViewData["Title"] = "Shop"; int? selectedRating = ViewBag.MinRating as int?; }
+
 <h3 class="mb-3">Available Products</h3>
 
-<form method="get" class="input-group mb-3">
-    <input class="form-control" type="text" name="search" placeholder="Search products..." />
-    <button class="btn btn-primary" type="submit">Search</button>
+<!-- Search and Rating Filter -->
+
+<form method="get" asp-controller="Home" asp-action="Index" class="card bg-dark border-secondary p-3 mb-4">
+<div class="row g-2">
+<div class="col-md-7">
+<label class="form-label text-white">Search Products</label>
+<input class="form-control"
+type="text"
+name="search"
+value="@ViewBag.Search"
+placeholder="Search products or categories..." />
+</div>
+
+    <div class="col-md-3">
+        <label class="form-label text-white">Filter by Rating</label>
+        <select name="minRating" class="form-select">
+            <option value="">All Ratings</option>
+
+            @for (int i = 5; i >= 1; i--)
+            {
+                if (selectedRating == i)
+                {
+                    <option value="@i" selected>@i Star@(i > 1 ? "s" : "")</option>
+                }
+                else
+                {
+                    <option value="@i">@i Star@(i > 1 ? "s" : "")</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">
+            Apply Filters
+        </button>
+    </div>
+</div>
+
+<div class="mt-2">
+    <a asp-controller="Home" asp-action="Index"
+       class="btn btn-sm btn-outline-secondary">
+        Clear Filters
+    </a>
+</div>
+
+
 </form>
 
-@if (!Model.Any())
-{
-    <p class="text-secondary">No products yet.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-dark table-striped align-middle">
-            <thead>
+@if (!Model.Any()) { <div class="alert alert-secondary"> No products match your search or rating filter. </div> } else { <div class="table-responsive"> <table class="table table-dark table-striped align-middle"> <thead> <tr> <th>Name</th> <th>Category</th> <th>Price</th> <th>In Stock</th> <th>Rating</th> <th>Added</th> <th></th> </tr> </thead>
+
+        <tbody>
+            @foreach (var p in Model)
+            {
                 <tr>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>In Stock</th>
-                    <th>Rating</th>
-                    <th>Added</th>
-                    <th></th>
+                    <td>@p.Name</td>
+
+                    <td>@p.Category?.Name</td>
+
+                    <td>RM @p.Price.ToString("N2")</td>
+
+                    <td>@p.Quantity</td>
+
+                    <td>
+                        @if (p.Reviews.Any())
+                        {
+                            var average = p.Reviews.Average(r => r.Rating);
+
+                            <span class="text-warning">
+                                @average.ToString("0.0") ★
+                            </span>
+
+                            <small class="text-secondary">
+                                (@p.Reviews.Count)
+                            </small>
+                        }
+                        else
+                        {
+                            <span class="text-secondary">
+                                No reviews
+                            </span>
+                        }
+                    </td>
+
+                    <td>@p.CreatedAt.ToString("dd MMM yyyy")</td>
+
+                    <td>
+                        @if (p.Quantity > 0)
+                        {
+                            <a class="btn btn-sm btn-primary"
+                               asp-controller="Order"
+                               asp-action="Create"
+                               asp-route-id="@p.Id">
+                                Order
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                Out of stock
+                            </span>
+                        }
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach (var p in Model)
-                {
-                    <tr>
-                        <td>@p.Name</td>
-                        <td>@p.Category?.Name</td>
-                        <td>@p.Price.ToString("N0")</td>
-                        <td>@p.Quantity</td>
-                        <td>
-                            @if (p.Reviews.Any())
-                            {
-                                <span class="text-warning">
-                                    @p.Reviews.Average(r => r.Rating).ToString("0.0") ★
-                                </span>
-                                <small class="text-secondary">
-                                    (@p.Reviews.Count)
-                                </small>
-                            }
-                            else
-                            {
-                                <span class="text-secondary">No reviews</span>
-                            }
-                        </td>
-                        <td>@p.CreatedAt.ToString("dd MMM yyyy")</td>
-                        <td>
-                            @if (p.Quantity > 0)
-                            {
-                                <a class="btn btn-sm btn-primary" asp-controller="Order" asp-action="Create" asp-route-id="@p.Id">Order</a>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Out of stock</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+            }
+        </tbody>
+    </table>
+</div>
+
+
 }
