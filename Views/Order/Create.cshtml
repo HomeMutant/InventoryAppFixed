@@ -66,6 +66,56 @@
                 Place Order
             </button>
         </form>
+        <hr class="my-4" />
+
+            <h4 class="mb-3">Customer Reviews</h4>
+
+            @if (Model.Reviews.Any())
+            {
+                <div class="mb-3">
+                    <span class="text-warning fs-4">
+                        @Model.Reviews.Average(r => r.Rating).ToString("0.0") ★
+                    </span>
+                    <span class="text-secondary">
+                        (@Model.Reviews.Count reviews)
+                    </span>
+                </div>
+
+                @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                {
+                    <div class="card bg-dark text-white border-secondary mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <strong>@review.User?.FullName</strong>
+
+                                <small class="text-secondary">
+                                    @review.CreatedAt.ToString("dd MMM yyyy")
+                                </small>
+                            </div>
+
+                            <div class="text-warning my-2">
+                                @for (int i = 0; i < review.Rating; i++)
+                                {
+                                    <span>★</span>
+                                }
+                                @for (int i = review.Rating; i < 5; i++)
+                                {
+                                    <span class="text-secondary">★</span>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(review.Comment))
+                            {
+                                <p class="mb-0">@review.Comment</p>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-secondary">No reviews yet. Be the first to review this product!</p>
+            }
     </div>
 </div>
 

@@ -23,6 +23,7 @@ else
                     <th>Category</th>
                     <th>Price</th>
                     <th>In Stock</th>
+                    <th>Rating</th>
                     <th>Added</th>
                     <th></th>
                 </tr>
@@ -35,6 +36,21 @@ else
                         <td>@p.Category?.Name</td>
                         <td>@p.Price.ToString("N0")</td>
                         <td>@p.Quantity</td>
+                        <td>
+                            @if (p.Reviews.Any())
+                            {
+                                <span class="text-warning">
+                                    @p.Reviews.Average(r => r.Rating).ToString("0.0") ★
+                                </span>
+                                <small class="text-secondary">
+                                    (@p.Reviews.Count)
+                                </small>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">No reviews</span>
+                            }
+                        </td>
                         <td>@p.CreatedAt.ToString("dd MMM yyyy")</td>
                         <td>
                             @if (p.Quantity > 0)

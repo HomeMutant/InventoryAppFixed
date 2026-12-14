@@ -15,6 +15,7 @@ namespace InventoryApp.Controllers
         {
             var products = await _db.Products
                 .Include(p => p.Category)
+                .Include(p => p.Reviews)
                 .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
 

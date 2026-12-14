@@ -18,7 +18,7 @@ namespace InventoryApp.Models
 
         [ForeignKey(nameof(CategoryId))]
         public Category? Category { get; set; }
-        
+
         [Required]
         [Range(0, 100000)]
         [Column(TypeName = "decimal(18,2)")]
@@ -34,5 +34,8 @@ namespace InventoryApp.Models
         [StringLength(255)]
         public string? ImageUrl { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+        
+        public ICollection<ProductReview> Reviews { get; set; } = new List<ProductReview>();
     }
+    
 }
