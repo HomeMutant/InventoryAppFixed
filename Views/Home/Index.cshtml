@@ -32,7 +32,7 @@ else
                 {
                     <tr>
                         <td>@p.Name</td>
-                        <td>@p.Category</td>
+                        <td>@p.Category?.Name</td>
                         <td>@p.Price.ToString("N0")</td>
                         <td>@p.Quantity</td>
                         <td>@p.CreatedAt.ToString("dd MMM yyyy")</td>

@@ -26,6 +26,7 @@ namespace InventoryApp.Controllers
 
             var orders = await _db.Orders
                 .Include(o => o.Product)
+                .ThenInclude(p => p.Category)
                 .Where(o => o.UserId == user.Id)
                 .OrderByDescending(o => o.OrderedAt)
                 .ToListAsync();
@@ -34,8 +35,13 @@ namespace InventoryApp.Controllers
         }
         public async Task<IActionResult> Create(int id) // id = productId
         {
-            var product = await _db.Products.FindAsync(id);
-            if (product == null) return NotFound();
+            var product = await _db.Products
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (product == null)
+                return NotFound();
+
             return View(product);
         }
 

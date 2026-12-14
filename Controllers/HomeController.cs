@@ -14,9 +14,11 @@ namespace InventoryApp.Controllers
         public async Task<IActionResult> Index()
         {
             var products = await _db.Products
+                .Include(p => p.Category)
                 .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
-            return View(products); // List<Product>
+
+            return View(products);
         }
     }
 }
