@@ -17,8 +17,8 @@ namespace InventoryApp.Models
         public int CategoryId { get; set; }
 
         [ForeignKey(nameof(CategoryId))]
-        public Category Category { get; set; } = null!;
-
+        public Category? Category { get; set; }
+        
         [Required]
         [Range(0, 100000)]
         [Column(TypeName = "decimal(18,2)")]
@@ -32,8 +32,7 @@ namespace InventoryApp.Models
         public string Description { get; set; } = string.Empty;
 
         [StringLength(255)]
-        public string ImageUrl { get; set; } = string.Empty;
-
+        public string? ImageUrl { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }
 }
