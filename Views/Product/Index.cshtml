@@ -1,11 +1,28 @@
 ﻿@model IEnumerable<InventoryApp.Models.Product>
 @{
     ViewData["Title"] = "Manage Products";
+    var isAdmin = User.IsInRole("Admin");
+
 }
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Manage Products</h3>
-    <a class="btn btn-primary" asp-action="Create"><i class="fa fa-plus"></i> Add Product</a>
+    <h3>@(isAdmin ? "Manage Products" : "Products")</h3>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" asp-controller="Cart" asp-action="Index">View Cart</a>
+        @if (isAdmin)
+        {
+            <a class="btn btn-primary" asp-action="Create"><i class="fa fa-plus"></i> Add Product</a>
+        }
+    </div>
 </div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
 
 <form method="get" class="input-group mb-3">
     <input class="form-control" type="text" name="search" placeholder="Search products..." />
@@ -21,7 +38,7 @@
                 <th>Price</th>
                 <th>Qty</th>
                 <th>Added</th>
-                <th style="width:160px;">Actions</th>
+                <th style="width:300px;">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -34,8 +51,23 @@
                     <td>@item.Quantity</td>
                     <td>@item.CreatedAt.ToString("dd MMM yyyy")</td>
                     <td>
-                        <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                        <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-1 align-items-center">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.Id" />
+                                <input type="number" name="quantity" value="1" min="1" max="@item.Quantity"
+                                       class="form-control form-control-sm" style="width:65px;" />
+                                <button type="submit" class="btn btn-sm btn-success" @(item.Quantity < 1 ? "disabled" : "")>
+                                    Add to Cart
+                                </button>
+                            </form>
+
+                            @if (isAdmin) 
+                            {
+                            <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                            <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                            }
+                        </div>
                     </td>
                 </tr>
             }

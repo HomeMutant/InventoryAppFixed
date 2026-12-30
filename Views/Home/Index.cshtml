@@ -2,7 +2,19 @@
 @{
     ViewData["Title"] = "Shop";
 }
-<h3 class="mb-3">Available Products</h3>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Available Products</h3>
+    <a class="btn btn-outline-light" asp-controller="Cart" asp-action="Index">View Cart</a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
 
 <form method="get" class="input-group mb-3">
     <input class="form-control" type="text" name="search" placeholder="Search products..." />
@@ -39,7 +51,16 @@ else
                         <td>
                             @if (p.Quantity > 0)
                             {
-                                <a class="btn btn-sm btn-primary" asp-controller="Order" asp-action="Create" asp-route-id="@p.Id">Order</a>
+                                <div class="d-flex gap-1 align-items-center">
+                                    <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-1 align-items-center">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="number" name="quantity" value="1" min="1" max="@p.Quantity"
+                                               class="form-control form-control-sm" style="width:65px;" />
+                                        <button type="submit" class="btn btn-sm btn-success">Add to Cart</button>
+                                    </form>
+                                    <a class="btn btn-sm btn-primary" asp-controller="Order" asp-action="Create" asp-route-id="@p.Id">Order</a>
+                                </div>
                             }
                             else
                             {
