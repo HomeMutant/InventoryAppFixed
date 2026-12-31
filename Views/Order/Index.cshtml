@@ -2,9 +2,17 @@
 
 @{
     ViewData["Title"] = "My Orders";
+    var reviewedProductIds = ViewBag.ReviewedProductIds as List<int> ?? new List<int>();
 }
 
 <h3 class="mb-4">My Orders</h3>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
 
 @if (!Model.Any())
 {
@@ -30,6 +38,7 @@ else
                     <th>Total</th>
                     <th>Status</th>
                     <th>Ordered On</th>
+                    <th>Review</th>
                 </tr>
             </thead>
             <tbody>
@@ -50,31 +59,50 @@ else
                         <td>
                             @if (item.Status == "Pending")
                             {
-                                <span class="badge bg-warning text-dark">
-                                    Pending
-                                </span>
+                                <span class="badge bg-warning text-dark">Pending</span>
                             }
                             else if (item.Status == "Shipped")
                             {
-                                <span class="badge bg-info text-dark">
-                                    Shipped
-                                </span>
+                                <span class="badge bg-info text-dark">Shipped</span>
                             }
                             else if (item.Status == "Completed")
                             {
-                                <span class="badge bg-success">
-                                    Completed
-                                </span>
+                                <span class="badge bg-success">Completed</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">
-                                    @item.Status
-                                </span>
+                                <span class="badge bg-secondary">@item.Status</span>
                             }
                         </td>
                         <td>
                             @item.OrderedAt.ToString("dd MMM yyyy")
+                        </td>
+                        <td>
+                            @if (item.Status == "Completed")
+                            {
+                                @if (reviewedProductIds.Contains(item.ProductId))
+                                {
+                                    <a asp-controller="Review"
+                                       asp-action="Create"
+                                       asp-route-productId="@item.ProductId"
+                                       class="btn btn-sm btn-outline-warning">
+                                        Edit Review
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Review"
+                                       asp-action="Create"
+                                       asp-route-productId="@item.ProductId"
+                                       class="btn btn-sm btn-outline-success">
+                                        Write Review
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-secondary">Not available</span>
+                            }
                         </td>
                     </tr>
                 }

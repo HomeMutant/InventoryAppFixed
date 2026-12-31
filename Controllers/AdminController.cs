@@ -38,5 +38,34 @@ namespace InventoryApp.Controllers
 
             return RedirectToAction("Index");
         }
+        // GET: Admin/Reviews
+        public async Task<IActionResult> Reviews()
+        {
+            var reviews = await _db.ProductReviews
+                .Include(r => r.User)
+                .Include(r => r.Product)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
+            return View(reviews);
+        }
+
+        // POST: Admin/DeleteReview
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteReview(int id)
+        {
+            var review = await _db.ProductReviews.FindAsync(id);
+
+            if (review == null)
+                return NotFound();
+
+            _db.ProductReviews.Remove(review);
+            await _db.SaveChangesAsync();
+
+            TempData["Success"] = "Review deleted successfully.";
+
+            return RedirectToAction(nameof(Reviews));
+        }
     }
 }

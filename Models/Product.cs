@@ -13,8 +13,11 @@ namespace InventoryApp.Models
         [Required, StringLength(100)]
         public string Name { get; set; } = string.Empty;
 
-        [Required, StringLength(100)]
-        public string Category { get; set; } = string.Empty;
+        [Required]
+        public int CategoryId { get; set; }
+
+        [ForeignKey(nameof(CategoryId))]
+        public Category? Category { get; set; }
 
         [Required]
         [Range(0, 100000)]
@@ -29,8 +32,10 @@ namespace InventoryApp.Models
         public string Description { get; set; } = string.Empty;
 
         [StringLength(255)]
-        public string ImageUrl { get; set; } = string.Empty;
-
+        public string? ImageUrl { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+        
+        public ICollection<ProductReview> Reviews { get; set; } = new List<ProductReview>();
     }
+    
 }

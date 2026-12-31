@@ -46,7 +46,7 @@
             {
                 <tr>
                     <td>@item.Name</td>
-                    <td>@item.Category</td>
+                    <td>@item.Category?.Name</td>
                     <td>@item.Price.ToString("N0")</td>
                     <td>@item.Quantity</td>
                     <td>@item.CreatedAt.ToString("dd MMM yyyy")</td>
